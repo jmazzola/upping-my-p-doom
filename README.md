@@ -1,6 +1,8 @@
 # I'm Upping My P(doom), the advent calendar
 
-![Twelve of the doors](docs/doors.jpg)
+**[Watch it on YouTube](https://www.youtube.com/watch?v=WZNArxeu7Bo)** (2:52)
+
+[![Twelve of the doors](docs/doors.jpg)](https://www.youtube.com/watch?v=WZNArxeu7Bo)
 
 A music video for "I'm Upping My P(doom)". There's a wooden advent calendar, and behind each door is one line of the song
 as a little handmade scene. The sign on the front counts P(doom) from 5% up to 99.9%.
