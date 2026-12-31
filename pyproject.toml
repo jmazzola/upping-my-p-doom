@@ -1,0 +1,21 @@
+[project]
+name = "upping-my-p-doom"
+version = "1.0.0"
+description = "An advent calendar music video for \"I'm Upping My P(doom)\", path traced from code"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy",
+  "scipy",
+  "pillow",
+  "fonttools",
+  "shapely",
+  "mapbox-earcut",
+  "uharfbuzz",
+  "scikit-image",
+  "slangpy==0.43.1",
+]
+
+[tool.uv]
+package = false

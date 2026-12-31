@@ -1,0 +1,10 @@
+# the recording belongs to its makers: README.md says where to get it
+/audio/
+
+# everything the renderer makes
+/out/
+
+.venv/
+__pycache__/
+.ruff_cache/
+.onedriveignore
