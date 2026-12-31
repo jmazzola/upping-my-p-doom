@@ -5,7 +5,7 @@ import math
 import numpy as np
 from shapely.geometry import Polygon, box as rect
 
-from house import ring, shared, snowdrift
+from house import BASE, EAVES, PX, PY, ring, shared, snowdrift
 from props import candle, flicker, gift, star
 from shapes import R, S, T, Mesh, box, cyl, extrude, join, lathe, quad, sheet, smooth_path, sphere, torus, tube
 from stage import (CREAM, GREEN, MACHINE, RED, Caption, art, brass, cloth, felt, foil, glass, glow, into, iron, mat, paint, paper,
@@ -220,7 +220,7 @@ def living_room(s, parent, fire=1.0, moon=1.0, lamps=1.0, banner=True, tree_on=T
         text = "the last normal christmas"
         cw, x = 10.4, []
         L = cw * len(text)
-        curve = lambda u: np.array([(u - .5) * L + 22, 178 - 26 * (1 - (2 * u - 1) ** 2), -15.5 + 1.5 * (1 - (2 * u - 1) ** 2)])  # clear of the curtains
+        curve = lambda u: np.array([(u - .5) * L + 22, 178 - 12 * (1 - (2 * u - 1) ** 2), -15.5 + 1.5 * (1 - (2 * u - 1) ** 2)])  # clear of the curtains, and of the snow on the beam
         s.add(tube([curve(u) for u in np.linspace(-.12, 1.12, 90)], .28, 6), cloth("#d9c9a0"), parent=n)
         for i, c in enumerate(text):
             u = (i + .5) / len(text)
@@ -251,6 +251,22 @@ def breathe(room, b, fire=1.0):
 
 
 # ---------------------------------------------------------------- the sign
+
+# It covers two of the calendar's six rows of doors, so each number has its own place, one above the other,
+# and the last of them is the roof. It only ever goes up: a shot starts where the one before it stopped.
+HANG = {n: BASE + PY * (2 * i + 1) for i, n in enumerate((" 5%", "20%", "50%", "80%"))}
+BEAM = EAVES + 49.0  # over the roof, and over the box on top of it
+
+
+def gantry(s, parent):
+    """What the sign hangs from: a beam on two arms, its ropes down the gaps between the columns of doors."""
+    n = s.node(parent=parent)
+    s.add(join(box(96, 3.4, 7, .5), *[box(3, 3, 28, .4).at(T(x, 0, -15)) for x in (-42, 42)]), wood("#6b4526", "#3c2412"), T(0, BEAM, 1), n)
+    s.add(snowdrift(94, 5.5, 8, 3), snow(), T(0, BEAM + 1.4, 1), n)
+    for x in (-PX, PX):
+        q = n.node(T(x, BEAM - 3.5, 4))
+        s.add(cyl(3.2, 1.2, .3), brass(), T(0, 0, -.6) @ R("x", 90), q)
+        s.add(cyl(.7, 2.6, .1), iron(), T(0, 0, -1.3) @ R("x", 90), q)
 
 
 class Flap:
@@ -323,7 +339,7 @@ def _count(old, new):
 
 
 class Board:
-    """P(doom) and its number, on ropes in front of the gable. old and new are strings such as " 5%" and "20%"."""
+    """P(doom) and its number, on ropes in front of the calendar. old and new are strings such as " 5%" and "20%"."""
 
     def __init__(self, s, parent, hook, old, new, machine=False):
         from film import words
@@ -361,15 +377,15 @@ class Board:
             self.cells.append(Flap(s, n, T(x, -5.6, .2), cw, 13.4, seq, [self.doom - .24 - (m - 1 - q) * .30 for q in range(m)], "steel" if machine else "wood"))
         self.ropes = []
         if not machine:
-            for x in (-34, 34):
-                s.add(torus(1.4, .3, 28, 10), brass(), T(x, 17.6, -1.2) @ R("x", 90), n)
+            self.rings = [s.add(torus(1.4, .3, 28, 10), brass(), T(x, 17.6, -1.2) @ R("x", 90), n) for x in (-PX, PX)]
             self.ropes = [s.add(shared("rope", lambda: cyl(.45, 1, 0, seg=10)), cloth("#c9b485"), parent=parent) for _ in range(2)]
+            self.drift = s.add(snowdrift(W - 1.5, 2.6, 3.6, 5), snow(), T(0, H / 2 - .1, -.6), n)
 
-    def frame(self, b, y, top, sway=0.0, bright=1.0, chase=True):
-        """y = height of the board's center, top = height of the pulleys."""
+    def frame(self, b, y, sway=0.0, bright=1.0, chase=True):
+        """y = height of the board's center."""
         self.node.m = T(0, y, 5.2) @ R("z", sway)
-        for x, r in zip((-34, 34), self.ropes):
-            r.m = T(x, y + 18.6, 4.0) @ S(1, max(.1, top - y - 18.6), 1)
+        for x, r in zip((-PX, PX), self.ropes):
+            r.m = T(x, y + 18.6, 4.0) @ S(1, BEAM - 3.5 - y - 18.6, 1)
         for i, l in enumerate(self.lamps):
             l.emit = bright * (1.15 if not chase or (i - int(b * 2)) % 3 == 0 else .5)
         for c in self.cap:
@@ -387,8 +403,3 @@ class Board:
             c.frame(b)
 
 
-def pulley(s, parent, m):
-    n = s.node(m, parent)
-    s.add(cyl(3.2, 1.2, .3), brass(), T(0, 0, -.6) @ R("x", 90), n)
-    s.add(cyl(.7, 2.6, .1), iron(), T(0, 0, -1.3) @ R("x", 90), n)
-    return n

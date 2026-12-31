@@ -658,7 +658,7 @@ class Sydney(Door):
     OUT = "#fff1d6"
 
     def slices_at(self, b):
-        return 3 if b < 116.3 or any(abs(b - k) < .25 for k in (117.5, 123, 123.8, 125.5, 127)) else 1
+        return 3 if b < 116.3 or any(abs(b - k) < .25 for k in (119, 123, 123.8, 125.5, 127)) else 1
 
     def set(self, s, n):
         self.leaf.show = False
@@ -676,7 +676,7 @@ class Sydney(Door):
         self.door = g.node(T(7.92, .08, 0))
         d = self.door.node(T(-7.92, 0, 0))
         cuts, self.plates = [], []
-        rows = (("Sydney,", 3.25, None, 6.05, ((0, 3, 116.0), (3, 7, 117.5))),
+        rows = (("Sydney,", 3.25, None, 6.05, ((0, 3, 116.0), (3, 7, 119.0))),
                 ("please let", 2.5, -7.1, 3.62, ((0, 6, 123.0), (7, 10, 123.8))),
                 ("me free", 2.72, None, .80, ((0, 2, 125.5), (3, 7, 127.0))))
         for text, size, x, y, plates in rows:

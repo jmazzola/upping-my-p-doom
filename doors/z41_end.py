@@ -1,5 +1,5 @@
 """The end: it builds its own doors, the number runs out of room, and the set comes down."""
-from doors.a00_front import GABLE, Hook
+from doors.a00_front import Hook
 from doors.b05_08 import reach
 from film import *
 from house import *
@@ -85,7 +85,7 @@ class Grow(Shot):
         self.house = House(s, s.root, upto=36)
         self.home = living_room(s, s.root, .05, 2.3, .035, banner=False)
         self.board = Board(s, s.root, 3, "80%", "80%")
-        for r in self.board.ropes:
+        for r in self.board.ropes + self.board.rings:  # what grows here goes right through the beam
             r.show = False
         g = np.random.default_rng(3)
         p = []
@@ -113,7 +113,7 @@ class Grow(Shot):
         self.rim = s.panel((120, 170, 60), (0, 105, 0), 40, 60, 260, "#8fb0ff", s.root)
 
     def frame(self, s, b):
-        self.board.frame(b, EAVES + 11, 200, sway=.7 * math.sin(b * 9) * ramp(b, 269, 270), bright=.8 + .25 * math.sin(b * 40) * ramp(b, 270, 272))
+        self.board.frame(b, HANG["80%"], sway=.7 * math.sin(b * 9) * ramp(b, 269, 270), bright=.8 + .25 * math.sin(b * 40) * ramp(b, 270, 272))
         breathe(self.home, b, .05)
         u = np.clip((b - self.at) / .42, 0, 1)
         k = np.where(u > 0, 1 + 2.6 * (u - 1) ** 3 + 1.6 * (u - 1) ** 2, 0)
@@ -194,7 +194,7 @@ class Hook4(Hook):
         d = b - self.board.doom
         hit = math.exp(-4 * d) * math.sin(30 * d) if d > 0 else 0.0
         t = twos(b)
-        self.board.frame(b, y, 0, sway=1.6 * hit if d > 0 else .6 * math.sin(b * 7), bright=1.0 + .25 * (d > 0) * math.exp(-2 * max(0, d)))
+        self.board.frame(b, y, sway=1.6 * hit if d > 0 else .6 * math.sin(b * 7), bright=1.0 + .25 * (d > 0) * math.exp(-2 * max(0, d)))
         self.rig.m = T(0, y, 0)
         for x, r, q in zip((-33, 33), self.rams, self.sleeves):
             r.m = T(x, y - 76, 3.4) @ S(1, 60, 1)
@@ -272,11 +272,9 @@ class Show(Door):
         self.mini = s.node(T(0, .56, -11.2) @ S(self.K), n)
         self.home = living_room(s, self.mini, 1.0, 1.0, 1.0, front=262)
         self.house2 = House(s, self.mini)
-        b = Board(s, self.mini, 1, " 5%", " 5%")
-        b.cap[0].root.show = False
-        for r in b.ropes:
-            r.show = False
-        self.sign = b
+        self.sign = Board(s, self.mini, 1, " 5%", " 5%")
+        self.sign.cap[0].root.show = False
+        gantry(s, self.mini)
         s.add(box(19.3, 10.6, .18, .02), ply, T(0, 5.75, -12.42), n)
         for x in (-9.75, 9.75):  # braces and sandbags that hold the wall up
             d = 1 if x > 0 else -1
@@ -322,8 +320,8 @@ class Show(Door):
         s.print(art(1.3, .4, lambda d, w, h, _: d.text((w / 2, h / 2), "TALENT", font=pil_font(h * .7), fill=(60, 34, 16, 255), anchor="mm"), 150), 1.3, .4, T(-3.35, .38, -.36) @ R("y", 12) @ T(0, 0, .56), n, base="#c79a62", rough=.7)
         s.add(cyl(.10, .2, .02, .12), ceramic(), T(-2.72, .72, -.10), n)
         # the words we have been reading hang from a pole: held low, it rises and then bends level under their weight
-        self.rod = s.node(T(0, 3.92, -2.35), n)
-        self.pole = smooth_path([(-5.60, -.98, .20), (-4.8, -.60, .16), (-3.8, -.24, .08), (-2.8, -.04, .02), (-1.6, 0, 0), (3.1, 0, 0)], 160)
+        self.rod = s.node(parent=n)
+        self.pole = smooth_path([(-5.60, -1.53, .20), (-4.8, -.98, .16), (-3.8, -.42, .08), (-2.8, -.09, .02), (-1.6, 0, 0), (3.1, 0, 0)], 160)
         s.add(tube(self.pole, .045, 8), steel(rough=.3), parent=self.rod)
         self.cap = Caption(s, words("line", 41)[:4], (0, -1.08, .04), .82, 5.0, "flip", parent=self.rod, depth=.16, tilt=1.4, pole=1.1, string=mat("#c9ccd2", .4), **MACHINE)  # the last word is the next shot's
         self.work = [s.panel((x, 15, z), (0, 0, -3), 6, 4, 0, "#d9e6ff", n) for x, z in ((-7, 3.5), (8, 1.5))]
@@ -392,7 +390,7 @@ class Show(Door):
             x.emit = (.75 + .5 * math.sin(b * 2 + i * 1.7)) * cut + .02
         self.home["glow"].power = 1000 * cut
         self.home["moon"].power = 260 * cut
-        self.sign.frame(b, EAVES + 11, 100)
+        self.sign.frame(b, HANG[" 5%"])
         for (L, f), p in zip(self.keys, (3.4, 3.0, 2.4)):
             L.power = p * (cut * .55 + on)
             f.emit = cut * .8 + on + .01
@@ -407,7 +405,7 @@ class Show(Door):
         self.boss.pose(jaw=.06 + .75 * smooth(ramp(t, 307.0, 307.35)), head=(149 * look, 5 * look, 0), arms=((14, 70), (18, 70 + 60 * smooth(ramp(t, 306.9, 307.3)))), spark=.08 + .95 * look, at=self.boss.place)
         sh = smooth(ramp(t, 306.0, 306.35))
         self.peg.pose(head=(168 * smooth(ramp(t, 304.6, 305.5)) if t < 305.5 else 168, -6 + 8 * sh, 9 * sh), arms=((14 + 62 * sh, 26 * sh), (14 + 62 * sh, 26 * sh)), at=self.peg.place, hop=.05 * math.sin(math.pi * clamp(d * 2)) if d > 0 else 0)
-        self.rod.m = T(0, 3.92 + .03 * math.sin(b * 1.7), -2.35) @ R("z", .5 * math.sin(b * 1.3))
+        self.rod.m = T(0, 4.47 + .03 * math.sin(b * 1.7), -2.35) @ R("z", .5 * math.sin(b * 1.3))  # high enough that the words clear the sign
         for i, k in enumerate((1, 10)):
             reach(self.boom, i, (self.rod.m @ np.array([*self.pole[k], 1]))[:3], 1.25)
         self.cap.dim = .35 + .65 * cut if b < 306 else 1.5
@@ -606,15 +604,11 @@ class Finale(Shot):
         self.rooms = s.node(T(0, .06, -8.15) @ S(self.KM), n)
         self.home = living_room(s, self.rooms, 1.0, 1.0, 1.0, front=160)
         self.cal = House(s, self.rooms)
-        b = self.sign = Board(s, self.rooms, 1, " 5%", " 5%")
-        b.cap[0].root.show = False
-        for r in b.ropes:
-            r.show = False
-        for x_ in (-34, 34):
-            pulley(s, self.rooms, T(x_, GABLE + 3.5, 4))
-        s.add(box(96, 3.4, 7, .5), wood("#6b4526", "#3c2412"), T(0, GABLE + 7, 1), self.rooms)
-        self.peg = Peg(s, T(-27, 1, 122) @ R("y", 172), self.rooms, scale=11.0)
-        self.nut = Nutcracker(s, T(19, 1, 118) @ R("y", 186), self.rooms, scale=5.6)
+        self.sign = Board(s, self.rooms, 1, " 5%", " 5%")
+        self.sign.cap[0].root.show = False
+        gantry(s, self.rooms)
+        self.peg = Peg(s, T(-51, 1, 112) @ R("y", 158), self.rooms, scale=11.0)  # one either side, so we can read the sign too
+        self.nut = Nutcracker(s, T(50, 1, 108) @ R("y", 202), self.rooms, scale=5.6)
         self.leak = s.bulb((0, 5.5, -1.2), 5, "#ffb45e", .5, n, hidden=True)
 
         def tag(d, w, h, im):
@@ -692,7 +686,7 @@ class Finale(Shot):
         self.lastleaf.m = T(-W / 2 + .08, .08, .85) @ R("y", -ajar)
         self.rooms.show = b > 334.5
         breathe(self.home, b * .7)
-        self.sign.frame(b, EAVES + 9, 100)
+        self.sign.frame(b, HANG[" 5%"])
         for i, x in enumerate(self.home["bulbs"]):
             x.emit = .75 + .5 * math.sin(b * 1.4 + i * 1.7)
         self.leak.power = 5 * wake * (1 - ramp(b, 341, 343))

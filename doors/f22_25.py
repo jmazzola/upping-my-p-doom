@@ -1187,6 +1187,9 @@ class Gato(Door):
         self.links[0].m, self.links[1].m = along(sh, el, (0, 0, 1)), along(el, H_, (0, 0, 1))
         # Peg
         fall = max(0.0, b - 207.0)
+        if fall and not hasattr(self, "hook"):
+            self.play(s, 207.0)  # where he let go
+            return self.play(s, b)
         if fall == 0:  # the paw's middle finger is the hook he hangs from
             f1, f2, _ = self.fingers[1]
             self.hook = (self.hand.m @ f1.m @ f2.m @ np.array([.36, -.14, 0, 1]))[:3]

@@ -7,8 +7,6 @@ from room import *
 from shapes import *
 from stage import *
 
-GABLE = EAVES + 5 * 5.6
-
 
 class Opening(Sparks):
     """The last normal Christmas. One push from the whole room into door 1."""
@@ -20,12 +18,8 @@ class Opening(Sparks):
         super().build(s)
         self.home = living_room(s, self.house.node)
         self.board = Board(s, self.house.node, 1, " 5%", " 5%")
-        for c in self.board.cap[:1]:
-            c.root.show = False
-        for x in (-34, 34):
-            pulley(s, self.house.node, T(x, GABLE + 3.5, 4))
-        s.add(box(96, 3.4, 7, .5), wood("#6b4526", "#3c2412"), T(0, GABLE + 7, 1), self.house.node)
-        s.add(snowdrift(94, 5.5, 8, 3), snow(), T(0, GABLE + 8.4, 1), self.house.node)
+        self.board.cap[0].root.show = False
+        gantry(s, self.house.node)
         self.leak = s.bulb((0, 5.5, -1.2), 0, "#ffb45e", .5, hidden=True)
 
     def shutter_at(self, b):
@@ -38,7 +32,7 @@ class Opening(Sparks):
         self.room[0].power = 10 * ramp(b, 2.6, 3.5)
         self.room[1].power = 4.2 * ramp(b, 2.6, 3.5)
         breathe(self.home, b)
-        self.board.frame(b, EAVES + 9, GABLE + 3.5)
+        self.board.frame(b, HANG[" 5%"])
         for i, x in enumerate(self.home["bulbs"]):
             x.emit = .75 + .5 * math.sin(b * 2 + i * 1.7)
         # in door 1's space: from across the room to its front pose
@@ -67,9 +61,7 @@ def lit_box(s, house, n, color="#ffb765", power=9.0):
 class Hook(Shot):
     """I'm upping my P(doom): the sign goes up, and so does the number."""
     n, old, new = 1, " 5%", "20%"
-    low, high = EAVES - 20, EAVES + 11
     fire = moon = lamps = 1.0
-    beam = GABLE + 7.0
     upto = 24
     look = dict(ev=0.15)
 
@@ -84,16 +76,15 @@ class Hook(Shot):
         self.house = House(s, s.root, upto=self.upto)
         self.home = living_room(s, s.root, self.fire, self.moon, self.lamps, banner=False)
         self.board = Board(s, s.root, self.n, self.old, self.new)
-        s.add(box(96, 3.4, 7, .5), wood("#6b4526", "#3c2412"), T(0, self.beam, 1), s.root)
-        s.add(snowdrift(94, 5.5, 8, 3), snow(), T(0, self.beam + 1.4, 1), s.root)
-        for x in (-34, 34):
-            pulley(s, s.root, T(x, self.beam - 3.5, 4))
-        self.key = s.panel((-110, 175, 120), (0, 100, 0), 60, 50, 230 * self.lamps, "#ffd3a0", s.root)
-        self.rim = s.panel((120, 170, 60), (0, 105, 0), 40, 60, 190 * self.moon, "#8fb0ff", s.root)
+        gantry(s, s.root)
+        self.low, self.high = HANG[self.old], HANG[self.new]
+        self.key = s.panel((-110, self.high + 71, 120), (0, self.high - 4, 0), 60, 50, 230 * self.lamps, "#ffd3a0", s.root)
+        self.rim = s.panel((120, self.high + 66, 60), (0, self.high + 1, 0), 40, 60, 190 * self.moon, "#8fb0ff", s.root)
         self.words = words("hook", self.n)
         self.at = [w["hit"] for w in self.words]
-        g = np.random.default_rng(4)  # snow that gets shaken off the beam
-        self.p0 = g.uniform((-50, 0, 4), (50, 3.5, 22), (320, 3))
+        g = np.random.default_rng(4)  # the snow on top of the sign, which doesn't stop when the sign does
+        self.p0 = g.uniform((-41, 17, 7), (41, 19, 11), (320, 3))
+        self.v0 = g.uniform((-6, 4, 0), (6, 28, 14), (320, 3))
         self.puff = s.cloud(sphere(.38, 8), snow(), np.repeat(np.eye(4)[None], 320, 0))
         self.extras(s)
 
@@ -116,19 +107,16 @@ class Hook(Shot):
     def frame(self, s, b):
         y = self.low + (self.high - self.low) * self.rise(b)
         t = b - self.board.doom
-        self.board.frame(b, y, self.beam - 3.5, sway=1.2 * math.exp(-3 * t) * math.sin(13 * t) if t > 0 else .5 * math.sin(b * 4), bright=self.bright(b))
+        self.board.frame(b, y, sway=1.2 * math.exp(-3 * t) * math.sin(13 * t) if t > 0 else .5 * math.sin(b * 4), bright=self.bright(b))
+        self.board.drift.m = T(0, 16.4, -.6) @ S(1, 1 - .7 * ramp(t, 0, .1), 1)
         breathe(self.home, b, self.fire)
         for i, x in enumerate(self.home["bulbs"]):
             x.emit = max(.05, self.lamps) * (.75 + .5 * math.sin(b * 2 + i * 1.7))
-        f = np.clip(t, 0, 9)
         i = np.arange(len(self.p0))
         m = np.zeros((len(i), 4, 4))
-        k = (.6 + .4 * np.sin(i)) if t > 0 else 0 * i
-        m[:, 0, 0] = m[:, 1, 1] = m[:, 2, 2] = k
+        m[:, 0, 0] = m[:, 1, 1] = m[:, 2, 2] = (.6 + .4 * np.sin(i)) * (t > 0)
         m[:, 3, 3] = 1
-        m[:, 0, 3] = self.p0[:, 0] + 2 * np.sin(i * 1.3 + f * 3) * min(1, f)
-        m[:, 1, 3] = self.beam - 1 + self.p0[:, 1] - 34 * (np.sqrt(f * f + .12) - .346) * (.7 + .3 * np.cos(i * 2.1))
-        m[:, 2, 3] = self.p0[:, 2]
+        m[:, :3, 3] = self.p0 + (0, self.high, 0) + self.v0 * t - (0, 34 * t * t, 0)
         self.puff.m = m
         self.play(s, b, y)
         hit = math.exp(-5 * t) * math.sin(30 * t) if t > 0 else 0.0
@@ -157,17 +145,17 @@ class Hook1(Hook):
             s.add(walnut(i % 5), NUT, T(2.2 * math.cos(a) * (i % 3) / 2, 4.6 + .5 * (i % 2), 2.2 * math.sin(a) * (i % 3) / 2) @ R("x", 40 * i) @ S(1.5), self.basket)
         self.peg = Peg(s, T(0, 4.4, 0), self.basket, scale=2.7)
         self.line = s.add(cyl(.35, 1, 0, seg=10), cloth("#c9b485"))
-        for d in (1, 2, 3, 4, 5):
+        for d in (1, 4):
             lit_box(s, self.house, d)
 
     def play(self, s, b, y):
         t = twos(b)
         k = self.rise(b)
-        yy = GABLE - 12 - 30 * k
+        yy = self.low + 36 - 33 * k
         self.basket.m = T(-51, yy, 9) @ R("z", 4 * math.sin(b * 5)) @ S(1.25)
-        self.line.m = T(-51, yy + 5, 9) @ S(1, GABLE + 4 - yy, 1)
+        self.line.m = T(-51, yy + 5, 9) @ S(1, BEAM - yy - 5, 1)
         self.peg.pose(head=(28, 6 - 16 * k, 5 * math.sin(t * 4)), arms=((165, 0), (30 + 120 * ramp(t, 51.4, 51.9), 20)), at=self.peg.place)
-        self.fling(2, b, 40), self.fling(4, b, 40)
+        self.fling(1, b, 40), self.fling(4, b, self.board.doom)  # the sign was in the way of that one
 
 
 def crank(s, m):
@@ -191,8 +179,7 @@ def crank(s, m):
 class Hook2(Hook):
     """20% to 50%. Now the nutcracker has the crank, and the human is along for the ride."""
     n, old, new, span = 2, "20%", "50%", (128.65, 132.6)
-    low = EAVES - 17
-    wide = {9: 128.7, 13: 128.95, 2: 129.45, 18: 129.95, 4: 129.2, 20: 129.7, 15: 120}
+    wide = {15: 120, 6: 129.25, 9: 130.15, 2: 130.45, 5: 132.0, 14: 132.1}  # doors we've been behind, as the sign clears them
 
     def extras(self, s):
         self.wheel = crank(s, T(54, EAVES - 14, 5))
@@ -218,15 +205,15 @@ class Hook2(Hook):
         a, z = self.span
         u = smooth(ramp(b, a, self.board.doom))
         push = 1 - .08 * smooth(ramp(b, self.board.doom - .3, z))
-        pos = np.array((mix(46, 14, u), y + mix(-20, 2, u) + hit * 1.1, 166 * push))
-        return camera(pos, (mix(9, 11, u), y + mix(-1, 2.5, u) + hit * .8, 0), 28, roll=mix(4, 0, u), focus=(0, y, 6), aperture=.9)
+        pos = np.array((mix(46, 14, u), y + mix(-14, 2, u) + hit * 1.1, 166 * push))
+        return camera(pos, (mix(12, 11, u), y + mix(15, 2.5, u) + hit * .8, 0), mix(30, 28, u), roll=mix(4, 0, u), focus=(0, y, 6), aperture=.9)
 
 
 class Hook3(Hook):
     """50% to 80%. The fire is out, nobody is at the crank, and it goes up anyway."""
     n, old, new, span = 3, "50%", "80%", (208.85, 212.35)
     fire, moon, lamps = .05, 2.3, .035
-    upto, beam = 31, GABLE + 21.0
+    upto = 31
     look = dict(ev=0.55, gain=(.94, 1.0, 1.08))
 
     def extras(self, s):
@@ -250,7 +237,7 @@ class Hook3(Hook):
 
     def view(self, b, y, hit):
         u = smooth(ramp(b, *self.span))
-        return camera((mix(-31, -26, u), 6.5 + hit * .25, mix(166, 158, u)), (-3, mix(56, 63, u) + hit * .3, 0), 44, focus=(0, y, 6), aperture=.5)
+        return camera((mix(-31, -26, u), 6.5 + hit * .25, mix(166, 158, u)), (-3, mix(57, 67, u) + hit * .3, 0), 44, focus=(0, y, 6), aperture=.5)
 
 
 SHOTS = [Opening(), Hook1(), Hook2(), Hook3()]

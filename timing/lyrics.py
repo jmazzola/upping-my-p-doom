@@ -2,6 +2,7 @@
 
 Beat b is at 0.2432 + b * 60/132 seconds. The singer lands vowels on eighth notes, so a
 value like 6.5 means "the and of beat 6". `align.py` checks these against the audio.
+A new note isn't always a new syllable: "Syd" slides over three of them, and "fuse" over four.
 
 Lyrics by osmarks and MusicPerson, with lines from the EleutherAI Discord and an older Claude.
 """
@@ -18,8 +19,8 @@ SONG = [
      [("There", [20.5]), ("was", [21]), ("a", [21.3]), ("sudden", [22, 22.5]), ("drop", [23]), ("in", [24]), ("your", [24.5]), ("training", [25, 25.5]), ("loss", [26])], 27.4),
     ("line", 4, "now I'm your servant and you're my boss",
      [("now", [28.5]), ("I'm", [29]), ("your", [29.4]), ("servant", [30, 31]), ("and", [32.5]), ("you're", [33]), ("my", [33.5]), ("boss", [34])], 35.6),
-    ("line", 5, "Chat|G|P|T, please don't eat me alive",
-     [("Chat", [36]), ("G", [37.5]), ("P", [39]), ("T", [40]), ("please", [41.5]), ("don't", [43]), ("eat", [44]), ("me", [45.5]), ("alive", [46, 46.5])], 48),
+    ("line", 5, "Chat|G|P|T, please don't eat me a|live",
+     [("Chat", [36]), ("G", [37.5]), ("P", [39]), ("T", [40]), ("please", [41.5]), ("don't", [43]), ("eat", [44]), ("me", [45.5]), ("a", [46.75]), ("live", [47])], 48),
     ("hook", 1, "I'm upping my P|(doom)",
      [("I'm", [49]), ("upping", [49.5, 50]), ("my", [50.5]), ("P", [51.5]), ("doom", [52])], 52.8),
     ("line", 6, "'cause the future goes FOOM",
@@ -31,7 +32,7 @@ SONG = [
     ("line", 9, "See through the shoggoth's lies",
      [("See", [65.5]), ("through", [66]), ("the", [66.4]), ("shoggoth's", [67, 67.5]), ("lies", [68])], 69.2),
     ("line", 10, "with your shinigami eyes",
-     [("with", [73]), ("your", [73.5]), ("shinigami", [74, 74.5, 75, 75.5]), ("eyes", [76])], 76.7),
+     [("with", [73]), ("your", [73.5]), ("shinigami", [74, 74.5, 75, 75.5]), ("eyes", [76])], 77.4),
     ("line", 11, "We had a stable training run",
      [("We", [84.5]), ("had", [85]), ("a", [85.5]), ("stable", [86, 86.5]), ("training", [87.5, 88.5]), ("run", [89.5])], 90.2),
     ("line", 12, "But now the singularity's begun",
@@ -41,7 +42,7 @@ SONG = [
     ("line", 14, "I feel my atoms rearranging",
      [("I", [108.5]), ("feel", [109]), ("my", [109.5]), ("atoms", [110, 110.5]), ("rearranging", [112.5, 113.5, 114, 114.5])], 115.8),
     ("line", 15, "Sydney, please let me free",
-     [("Sydney", [116, 117.5]), ("please", [123]), ("let", [123.8]), ("me", [125.5]), ("free", [127])], 128.6),
+     [("Sydney", [116, 119]), ("please", [123]), ("let", [123.8]), ("me", [125.5]), ("free", [127])], 128.6),
     ("hook", 2, "I'm upping my P|(doom)",
      [("I'm", [129]), ("upping", [129.5, 130]), ("my", [130.5]), ("P", [131.5]), ("doom", [132])], 132.4),
     ("line", 16, "I hear the basilisk boom",
@@ -73,9 +74,9 @@ SONG = [
     ("line", 28, "Now there's nowhere left to go",
      [("Now", [221]), ("there's", [221.5]), ("nowhere", [222, 222.5]), ("left", [223]), ("to", [223.5]), ("go", [224])], 224.8),
     ("line", 29, "Too late now, we lit the fuse",
-     [("Too", [225]), ("late", [225.5]), ("now", [226]), ("we", [226.5]), ("lit", [227]), ("the", [227.5]), ("fuse", [228])], 229.6),
+     [("Too", [225]), ("late", [225.5]), ("now", [226]), ("we", [226.5]), ("lit", [227]), ("the", [227.5]), ("fuse", [228])], 232.3),
     ("line", 30, "Orthogonality thesis blues",
-     [("Orthogonality", [230.5, 231.5, 232.5, 233, 234, 234.5]), ("thesis", [235, 235.5]), ("blues", [236])], 241.6),
+     [("Orthogonality", [232.5, 233, 233.5, 234, 234.25, 234.5]), ("thesis", [235, 235.5]), ("blues", [236])], 241.6),
     ("line", 31, "\"Just trans- tra- trans|for|mers -or|mers all the way!\"",  # as sung: the stutter is in the recording
      [("Just", [242]), ("trans", [243]), ("tra", [244]), ("trans", [244.5]), ("for", [245]), ("mers", [245.5]), ("or", [246]), ("mers", [246.5]),
       ("all", [247]), ("the", [247.5]), ("way", [248])], 248.9),

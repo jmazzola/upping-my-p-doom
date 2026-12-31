@@ -709,7 +709,7 @@ def crown(r=0.80, n=9):
 
 class Fuse(Door):
     """Too late now, we lit the fuse: the fourth candle on the wreath is not a candle."""
-    n, span = 29, (225.0, 230.1)
+    n, span = 29, (225.0, 231.6)
     whip_out = 0.42
     slices = 2
     look = dict(ev=0.1)
@@ -890,8 +890,8 @@ class Fuse(Door):
         self.mfl.m = T(0, 1.72, 0) @ np.block([[np.linalg.inv(self.match.m[:3, :3]), np.zeros((3, 1))], [np.zeros((1, 3)), 1]]) @ S(max(.01, lit) * flicker(b, .8))
         self.mlamp.power = 1.0 * lit
         # the spark
-        u = keys(b, (227.0, 0.0, lambda v: v), (229.55, 1.0, lambda v: .75 * v + .25 * v * v))
-        on = 227.0 <= b < 229.58
+        u = keys(b, (227.0, 0.0, lambda v: v), (231.05, 1.0, lambda v: .75 * v + .25 * v * v))  # it burns for as long as she holds the word
+        on = 227.0 <= b < 231.08
         i = min(129, int(u * 130))
         tint = np.ones((130, 3))
         m = self.cord0.copy()
@@ -911,15 +911,15 @@ class Fuse(Door):
         self.rays.m = np.array([along(q * a * .75 * burst, q * (a + 1)) @ S(1, l, 1) for q, a, l in zip(d, rr, g.uniform(.08, .30, 80))])
         self.lamp.power = 3.6 * (.85 + .3 * g.random()) * burst
         for i, p in enumerate(self.puffs):  # cotton-ball smoke
-            age = (b - 227.15 - i * .42)
-            born = np.interp(227.15 + i * .42, (227.0, 229.55), (0, 1))
+            age = (b - 227.15 - i * .667)
+            born = np.interp(227.15 + i * .667, (227.0, 231.05), (0, 1))
             p.show = 0 < age < 1.5 or (i == 5 and 0 < age)
             q = self.path[int(born * 129)]
             p.m = T(q[0] + .3 * math.sin(i * 2.2 + age * 2), q[1] + .35 + 1.15 * age, q[2] - .1) @ R("y", 60 * i + 40 * age) @ S(max(.01, min(1, age * 4) * (1.15 - .6 * max(0, age - .4)) * (1 if age < 1.5 else 0)))
         for c in self.caps:
             c.frame(b)
         z = smooth(ramp(b, 226.4, 227.1))
-        z2 = smooth(ramp(b, 227.9, 229.7))
+        z2 = smooth(ramp(b, 227.9, 231.2))
         pos = mix(mix((-1.0, 5.9, 20.2), (.5, 5.7, 18.9), z), (1.0, 5.4, 18.2), z2)
         return dict(pos=pos, target=mix(mix((-.1, 4.1, -4), (.35, 4.05, -4), z), (.55, 3.72, -4), z2), fov=25.5, focus=(0, 3.4, -3.3), aperture=.11)
 
@@ -935,11 +935,11 @@ def quaver():
 
 class Orthogonal(Door):
     """Orthogonality thesis blues: a duo in a very small club, each with his own idea of down. Six syllables, fifteen degrees each."""
-    n, span = 30, (230.1, 238.3)
+    n, span = 30, (231.6, 238.3)
     look = dict(ev=0.15, saturation=1.25)
     slices = 2
     extra = 1.5
-    HITS = (230.5, 231.5, 232.5, 233.0, 234.0, 234.5)
+    HITS = (232.5, 233.0, 233.5, 234.0, 234.25, 234.5)
 
     def set(self, s, n):
         boards = lambda ax: wood("#3c3350", "#1a1730", axis=ax, rough=.36, coat=.5)

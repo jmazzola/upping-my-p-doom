@@ -503,7 +503,7 @@ class Eyes(Door):
         s.panel((3, 8.8, .8), (0, 4, -6), 7, 2.2, 2.6, "#86a8ff", n)
         self.peg = Peg(s, T(*h), n, scale=.80)
         w = L(10)
-        self.caps = [Caption(s, w[:3], (0, .12, -.75), 1.7, 14.0, "flip", leave=75.98, parent=n), Caption(s, w[3:], (0, .3, -.75), 2.5, 9, "stamp", leave=77.3, parent=n)]
+        self.caps = [Caption(s, w[:3], (0, .12, -.75), 1.7, 14.0, "flip", leave=75.98, parent=n), Caption(s, w[3:], (0, .3, -.75), 2.5, 9, "stamp", leave=78.05, parent=n)]
 
     def play(self, s, b):
         t = twos(b)
